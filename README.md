@@ -7,7 +7,20 @@ For Linux, a Docker Driver
 
 For this project install minikube: <https://minikube.sigs.k8s.io/docs/start/>
 
-##Sample commands:
+## Some takeaways:
+- node          =   physical hardware (or perhaps a VM) running Docker / k8s
+- deployment    =   a configuration to create pods
+- pod           =   lightweight "vm" running your app
+- configmap     =   place for environment vars / similar. Not secure.
+- replicaset    =   manages having the right number of pods... Wrapped by Deployment might only see it referenced as a consequence of other config.
+- service       =   exposes a cluster of pods to the internal network via a common IP
+- gateway       =   a(n external) tool to provide access to the pod from external networks
+- storage       =   is ephemeral by default / will disappear on pod destruction
+- pvc           =   persistent volume claim. Data that will survive pod destruction and can be shared within the cluster.
+- namespaces    =   a grouping of nodes, can help with security / least access model.
+
+
+## Sample commands:
 ### k8s
 kubectl version
 kubectl create deployment synergychat-web --image=docker.io/bootdotdev/synergychat-web:latest
@@ -40,14 +53,15 @@ kubectl -n crawler get pod \# work in a specific namespace
 ### minikube
 minikube version
 minikube start --extra-config "apiserver.cors-allowed-origins=["http://boot.dev"]" \# cors specific for this course
+minikube stop
 minikube dashboard --port=63840 \# access minikube dashboard
 minikube logs --file=mk.log \# export logs to a file, this was 2000+ lines
 minikube ip \# seems to be the "external" exposed IP. Doesn't seem to work in Windows.
 
 minikube tunnel -c --bind-addr="127.0.0.1"
-- Note: bind-addr may be req in some Linux distros (Arch), the output if known makes it obvious if it's worked.
-- If you see: "requires privileged ports to be exposed: [80]" or the ports you wish to be exposed, congrats.
--- As a sub note: this isn't foolproof. If port 80 is in use, it will lie to you.
+- Note: bind-addr may be req in some Linux distros (Arch), the output can indicate if it's worked.
+- If you see: "requires privileged ports to be exposed: [80]", it _should_ be working.
+-- As a sub note: this isn't foolproof. If port 80 is in use, it will lie to you and not error.
 -- I found you may need to run sudo -E minikube tunnel -c (--bind-addr as req) on occasion to clean up connections ungracefully shutdown.
 - If you didn't used bind-addr, and you see the following, solid chance it isn't forwarding:
       Status:    
