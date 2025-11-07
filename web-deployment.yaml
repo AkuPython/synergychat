@@ -5,7 +5,6 @@ metadata:
     app: synergychat-web
   name: synergychat-web
 spec:
-  replicas: 3
   selector:
     matchLabels:
       app: synergychat-web
@@ -17,7 +16,9 @@ spec:
       containers:
         - image: docker.io/bootdotdev/synergychat-web:latest
           name: synergychat-web
-          resources: {}
+          resources:
+            limits:
+              cpu: 500m
           envFrom:
             - configMapRef:
                 name: synergychat-web-configmap
